@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mendes Esporte - Loja Online</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #f4f4f9; color: #222; }
+        header { background-color: #111; color: #fff; padding: 20px; text-align: center; }
+        header h1 { font-size: 26px; letter-spacing: 1px; }
+        header p { color: #bbb; font-size: 14px; margin-top: 5px; }
+        .container { max-width: 1000px; margin: 25px auto; padding: 0 15px; }
+        .busca-box { display: flex; gap: 10px; margin-bottom: 25px; }
+        .busca-box input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        .busca-box button { padding: 12px 20px; background: #111; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .alerta { padding: 14px; border-radius: 6px; margin-bottom: 20px; font-weight: bold; text-align: center; }
+        .sucesso { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .erro { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .vitrine { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; }
+        .foto-box { width: 100%; height: 200px; background-color: #f0f0f5; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+        .foto-box img { width: 100%; height: 100%; object-fit: cover; }
+        .sem-foto { color: #888; font-size: 14px; }
+        .card h2 { font-size: 19px; margin-bottom: 6px; color: #111; }
+        .info { color: #555; font-size: 14px; margin-bottom: 4px; }
+        .preco { font-size: 22px; font-weight: bold; color: #1a8917; margin: 10px 0; }
+        .form-compra { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 12px; }
+        .form-compra input { padding: 9px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+        .btn-comprar { background-color: #1a8917; color: #fff; border: none; padding: 11px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .btn-comprar:hover { background-color: #146c12; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MENDES ESPORTE</h1>
+    <p>Escolha seu modelo e compre online com atualização imediata</p>
+    <div style="margin-top: 14px;">
+        <a href="/admin" style="background-color: #333; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold; border: 1px solid #555;">
+            🔒 Área do Lojista (Admin)
+        </a>
+    </div>
+</header>
+
+<div class="container">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            {% for categoria, texto in mensagens %}
+                <div class="alerta {{ categoria }}">{{ texto }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form class="busca-box" method="GET" action="/">
+        <input type="text" name="busca" placeholder="Buscar modelo de tênis..." value="{{ busca }}">
+        <button type="submit">Buscar</button>
+    </form>
+
+    <div class="vitrine">
+        {% for item in produtos %}
+        <div class="card">
+            <div>
+                <div class="foto-box">
+                    {% if item['arquivo'] %}
+                        <img src="/static/fotos/{{ item['arquivo'] }}" alt="{{ item['modelo'] }}">
+                    {% else %}
+                        <span class="sem-foto">👟 Sem foto cadastrada</span>
+                    {% endif %}
+                </div>
+                <h2>{{ item['modelo'] }}</h2>
+                <p class="info"><strong>Numeração:</strong> {{ item['tamanho'] }}</p>
+                <p class="info"><strong>Disponível:</strong> {{ item['estoque'] }} unid.</p>
+                <div class="preco">R$ {{ "%.2f"|format(item['preco']) }}</div>
+            </div>
+
+            <form class="form-compra" method="POST" action="/comprar/{{ item['id'] }}">
+                <input type="text" name="cliente_nome" placeholder="Seu nome completo" required>
+                <input type="text" name="cliente_whatsapp" placeholder="Seu WhatsApp (DDD + número)" required>
+                <button type="submit" class="btn-comprar">Comprar Agora</button>
+            </form>
+        </div>
+        {% else %}
+        <p>Nenhum tênis disponível encontrado no momento.</p>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>
